@@ -16,12 +16,12 @@ let r=run({'shop-erp-module1-v2':JSON.stringify({shops:[{username:'old',shop:{na
 assert(r.els.main.innerHTML.length>50,'legacy renders non-blank');
 r=run({'shop-erp-v2':'{corrupt'});
 assert(r.els.main.innerHTML.includes('ERP'),'corrupt storage renders');
-// full flow
+// full flow (dummy example national IDs 1000000000/2000000000, not real people)
 const storage={};r=run(storage);const c=r.ctx,e=r.els;
 const set=(id,v)=>{e[id]=e[id]||{id,value:'',checked:false,classList:{toggle(){}},setAttribute(){}};e[id].value=v};
 c.show('login');
 set('su_shop','محل الاختبار');set('su_owner','مالك');set('su_mobile','0500000000');set('su_email','a@b.sa');
-set('su_user','testshop');set('su_pass','secret');set('su_vat','300000000000003');set('su_plan','pro');
+set('su_user','1000000000');set('su_pass','secret');set('su_vat','300000000000003');set('su_plan','pro');
 c.signup();assert(c.myShop(),'shop created');
 c.show('customers');set('c_name','عميل');set('c_mobile','0512345678');set('c_email','');e.c_promo={checked:true};c.addCustomer();
 assert.strictEqual(c.myShop().customers[0].points,0,'loyalty starts zero');
@@ -38,7 +38,7 @@ assert.strictEqual(sh.sales[0].total,207,'offer discount total');
 assert.strictEqual(sh.sales[0].vat,27,'VAT extracted 15/115');
 assert.strictEqual(sh.customers[0].points,20,'loyalty earned');
 assert.strictEqual(sh.products[0].stock,18,'stock decremented');
-c.show('employees');set('e_name','محاسب');set('e_user','acc');set('e_pass','pw');set('e_job','محاسب');set('e_role','accountant');set('e_salary','5000');c.addEmployee();
+c.show('employees');set('e_name','محاسب');set('e_user','2000000000');set('e_pass','pw');set('e_job','محاسب');set('e_role','accountant');set('e_salary','5000');c.addEmployee();
 set('pr_emp',sh.employees[0].id);set('pr_month','2026-12');set('pr_inc','500');set('pr_ded','200');c.doPayroll();
 assert.strictEqual(sh.payroll[0].net,5300,'payroll net');
 c.show('maintenance');set('m_cust',sh.customers[0].id);set('m_device','جوال');set('m_issue','شاشة');set('m_cost','150');c.addMaintenance();
