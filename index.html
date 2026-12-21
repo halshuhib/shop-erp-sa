@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>منظومة المحلات ERP — v2.1.0</title><style>
+<title>منظومة المحلات ERP — v2.2.0</title><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#f3f7f6;color:#17312c}
 header{background:linear-gradient(135deg,#075e4f,#0b8a6d);color:#fff;padding:16px 22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center}
 h1{margin:0;font-size:26px}.layout{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 80px)}
@@ -18,14 +18,16 @@ label{font-size:14px;color:#345}.note{color:#567;line-height:1.8}.err{background
 @media(max-width:760px){.layout{grid-template-columns:1fr}nav{display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}}
 @media print{header,nav,.noprint{display:none}.layout{grid-template-columns:1fr}}
 </style></head><body>
-<header><div><h1 id="appTitle">منظومة المحلات ERP</h1><div id="appSub">ERP المحلات الكامل — v2.1.0</div></div>
+<header><div><h1 id="appTitle">منظومة المحلات ERP</h1><div id="appSub">ERP المحلات الكامل — v2.2.0</div></div>
 <div><span class="lang" role="group" aria-label="Language / اللغة"><button id="langAr" onclick="setLang('ar')">عربي</button><button id="langEn" onclick="setLang('en')">English</button></span>
 <span id="who" class="badge">زائر</span> <button id="loginBtn" class="btn alt" onclick="show('login')">دخول</button></div></header>
 <div class="layout"><nav id="nav"></nav><main id="main"><div class="panel"><h2>منظومة المحلات ERP</h2><p>جارٍ التحميل… إن بقيت هذه الرسالة فحدّث الصفحة. / Loading…</p></div></main></div>
 <script>
 'use strict';
-const KEY='shop-erp-v2',OLD_KEYS=['shop-erp-module1-v2','shop-erp-module1-v1'],LANG_KEY='shop-erp-lang',ADMIN_EMAIL='halshuhiyb@gmail.com',ADMIN_ID_KEY='shop-erp-admin-id',VERSION='v2.1.0';
+const KEY='shop-erp-v2',OLD_KEYS=['shop-erp-module1-v2','shop-erp-module1-v1'],LANG_KEY='shop-erp-lang',ADMIN_EMAIL='halshuhiyb@gmail.com',ADMIN_ID_KEY='shop-erp-admin-id',ADMIN_PASS_KEY='shop-erp-admin-pass',VERSION='v2.2.0';
 const adminId=()=>{try{const v=localStorage.getItem(ADMIN_ID_KEY)||'';return /^[12]\d{9}$/.test(v)?v:''}catch(e){return ''}};
+const adminPassHash=()=>{try{return localStorage.getItem(ADMIN_PASS_KEY)||''}catch(e){return ''}};
+const adminPassOk=pass=>!!adminPassHash()&&adminPassHash()===hash('admin:'+String(pass||''));
 const ARRAYS=['customers','employees','suppliers','products','warehouses','sales','purchases','offers','maintenance','services','payroll','expenses','budget','journal'];
 const ROLES={manager:'all',assistant:['home','customers','suppliers','products','warehouses','pos','purchases','offers','maintenance','services','reports','identity','subscription'],
 accountant:['home','customers','suppliers','purchases','accounting','reports','subscription'],
@@ -168,7 +170,7 @@ VIEWS.login=function(){
  <label>${L('رقم الهوية (اسم المستخدم) أو البريد الإلكتروني أو الجوال','National ID (username), email or mobile')}<br><input id="li_id" autocomplete="username" inputmode="numeric" placeholder="${L('رقم هويتك 10 أرقام تبدأ بـ1 أو 2','Your 10-digit ID starting with 1 or 2')}"></label>
  ${passField('li_pass',L('كلمة المرور','Password'))}</div>
  <button class="btn" type="submit">${L('دخول','Sign in')}</button></form>
- <p class="note">${L('مدير النظام يدخل برقم هويته المضبوط محليًا في متصفحه أو ببريده المعتمد؛ رقم هويته لا يُكتب في الكود العام ولا يُنشر. البيانات وكلمات المرور محلية في هذا المتصفح للتجربة؛ العزل السحابي يأتي مع ربط قاعدة البيانات واختبار حسابين.','The administrator signs in with his national ID set locally in his browser or his approved email; his ID is never written in the public code or published. Data/passwords are local in this browser for testing; cloud isolation comes with database link and two-account testing.')}</p></div>
+ <p class="note">${L('مدير النظام يدخل برقم هويته وكلمة سره الخاصة المضبوطين محليًا في متصفحه؛ قبل أول ضبط يدخل ببريده المعتمد مرة واحدة ليضبطهما، وبعدها لا يدخل إلا بكلمة سره. رقم هويته وكلمة سره لا يُكتبان في الكود العام ولا يُنشران. البيانات محلية في هذا المتصفح للتجربة؛ العزل السحابي يأتي مع ربط قاعدة البيانات واختبار حسابين.','The administrator signs in with his national ID and private password set locally in his browser; before first setup he signs in once with his approved email to set them, after that only with his password. His ID and password are never written in the public code or published. Data is local in this browser for testing; cloud isolation comes with database link and two-account testing.')}</p></div>
  <div class="panel"><h2>${L('محل جديد؟ اشتراك المحل برقم هوية المالك اسمًا للمستخدم — مسار واحد','New shop? Shop subscription with owner national ID as username — one flow')}</h2>
  <form onsubmit="event.preventDefault();signup()"><div class="grid">
  ${field('su_shop',L('اسم المحل','Shop name'))}${field('su_owner',L('اسم المالك','Owner name'))}
@@ -193,7 +195,9 @@ function landing(){if(isAdmin())return 'adminSubs';const e=myEmp();if(!e)return 
  return {cashier:'pos',sales:'pos',accountant:'accounting',warehouse:'warehouses',technician:'maintenance'}[e.role]||'home'}
 function resolveSignin(idRaw,pass){
  const id=String(idRaw||'').trim().toLowerCase(),mob=normMobile(idRaw),h=hash(pass);
- if(id===ADMIN_EMAIL||(adminId()&&id===adminId()))return [{type:'admin'}];
+ if(id===ADMIN_EMAIL||(adminId()&&id===adminId())){
+  if(!adminPassHash())return id===ADMIN_EMAIL?[{type:'admin'}]:[];
+  return adminPassOk(pass)?[{type:'admin'}]:[]}
  const found=[];
  if(id.includes('/')){const [su,eu]=id.split('/').map(x=>x.trim());const sh=S.shops.find(s=>s.username===su);
   const e=sh&&sh.employees.find(x=>x.username===eu&&!x.archived);
@@ -224,20 +228,25 @@ VIEWS.adminSubs=function(){
  return `<div class="panel"><h2>${L('اشتراكات المحلات — مدير النظام','Shop Subscriptions — Administrator')}</h2>
  <p class="note">${L('مدير النظام يرى الاشتراكات فقط، لا عملاء المحلات ولا بياناتهم الداخلية.','Admin sees subscriptions only, not shops’ customers or internal data.')}</p>
  ${table([L('المحل','Shop'),L('رقم هوية المالك','Owner national ID'),L('المالك','Owner'),L('الجوال','Mobile'),L('الباقة','Plan'),L('الحالة','Status'),L('البداية','Start'),L('إجراء','Action')],rows,L('لا محلات بعد — --','No shops yet — --'))}</div>
- <div class="panel"><h2>${L('رقم هوية مدير النظام (اسم المستخدم)','Administrator national ID (username)')}</h2>
+ <div class="panel"><h2>${L('رقم هوية مدير النظام وكلمة سره الخاصة','Administrator national ID & private password')}</h2>
  <p class="note">${adminId()?L('مضبوط محليًا في هذا المتصفح وينتهي بـ','Set locally in this browser, ending in')+' '+esc(adminId().slice(-4))+L('، وتدخل به من شاشة الدخول الواحدة.','; sign in with it from the single screen.'):L('لم يُضبط بعد في هذا المتصفح. اضبطه هنا مرة واحدة لتدخل برقم هويتك مثل جميع مستخدمي النظام.','Not set yet in this browser. Set it here once to sign in with your national ID like every system user.')}</p>
  <p class="note">${L('يُحفظ في متصفحك فقط ولا يُكتب في الكود العام ولا يُنشر في المستودع، لأن الكود منشور للجميع. على جهاز آخر تدخل ببريدك المعتمد ثم تضبطه هناك.','Stored only in your browser, never written in the public code or published in the repository, because the code is public. On another device, sign in with your approved email then set it there.')}</p>
- <div class="grid">${field('adm_id',L('رقم هوية مدير النظام','Administrator national ID'),'text','1xxxxxxxxx')}</div>
- <button class="btn" onclick="saveAdminId()">${L('حفظ رقم الهوية محليًا','Save ID locally')}</button>
+ <p class="note">${adminPassHash()?L('كلمة سرك الخاصة مضبوطة في هذا المتصفح، ولا يدخل مدير النظام إلا بها. لتغييرها أدخل الحالية ثم الجديدة مرتين.','Your private password is set in this browser; the administrator can only sign in with it. To change it, enter the current one then the new one twice.'):L('لم تضبط كلمة سرك الخاصة بعد. أدخلها هنا مرتين مع رقم هويتك، وبعد الحفظ لا يدخل مدير النظام إلا بها. لا ترسلها لأحد ولا تكتبها في المحادثة.','Your private password is not set yet. Enter it here twice with your national ID; after saving, the administrator can only sign in with it. Never send it to anyone or type it in chat.')}</p>
+ <div class="grid">${field('adm_id',L('رقم هوية مدير النظام','Administrator national ID'),'text','1xxxxxxxxx')}${adminPassHash()?passField('adm_cur',L('كلمة السر الحالية','Current password')):''}${passField('adm_pass',L(adminPassHash()?'كلمة السر الجديدة':'كلمة سرك الخاصة','Private password'))}${passField('adm_pass2',L('تأكيد كلمة السر','Confirm password'))}</div>
+ <button class="btn" onclick="saveAdminId()">${L('حفظ رقم الهوية وكلمة السر محليًا','Save ID & password locally')}</button>
  ${adminId()?`<button class="btn alt" onclick="clearAdminId()">${L('إزالة الضبط المحلي','Remove local setting')}</button>`:''}</div>`};
-function saveAdminId(){const v=val('adm_id');
+function saveAdminId(){const v=val('adm_id')||adminId(),pass=val('adm_pass'),pass2=val('adm_pass2');
  if(!validId(v))return alert(L('رقم الهوية غير صحيح: 10 أرقام تبدأ بـ1 أو 2','Invalid national ID: 10 digits starting with 1 or 2'));
  if(S.shops.some(s=>s.username===v||s.employees.some(e=>e.username===v)))return alert(L('رقم الهوية مسجل لحساب آخر في النظام، فلا يمكن أن يكون لمدير النظام','This national ID is registered to another account and cannot be the administrator ID'));
- try{localStorage.setItem(ADMIN_ID_KEY,v)}catch(e){return alert(L('تعذر الحفظ في المتصفح','Could not save in browser'))}
- alert(L('حُفظ رقم هويتك محليًا في هذا المتصفح فقط، ولم يُنشر في الكود. ادخل به من شاشة الدخول الواحدة.','Your ID was saved locally in this browser only and was not published in the code. Sign in with it from the single screen.'));
+ if(adminPassHash()&&!adminPassOk(val('adm_cur')))return alert(L('كلمة السر الحالية غير صحيحة، فلم يتغير شيء','Current password is incorrect; nothing was changed'));
+ if(!adminPassHash()&&!pass)return alert(L('أدخل كلمة سرك الخاصة مرتين لتضبطها','Enter your private password twice to set it'));
+ if(pass&&pass.length<6)return alert(L('كلمة السر قصيرة: 6 أحرف أو أرقام على الأقل','Password too short: at least 6 characters'));
+ if(pass&&pass!==pass2)return alert(L('كلمة السر وتأكيدها غير متطابقين، فلم يُحفظ شيء','Password and confirmation do not match; nothing was saved'));
+ try{localStorage.setItem(ADMIN_ID_KEY,v);if(pass)localStorage.setItem(ADMIN_PASS_KEY,hash('admin:'+pass))}catch(e){return alert(L('تعذر الحفظ في المتصفح','Could not save in browser'))}
+ alert(L('حُفظ رقم هويتك وكلمة سرك محليًا في هذا المتصفح فقط، ولم يُنشرا في الكود. من الآن لا يدخل مدير النظام إلا برقم هويتك وكلمة سرك من شاشة الدخول الواحدة.','Your ID and password were saved locally in this browser only and were not published in the code. From now on the administrator signs in only with your ID and password from the single screen.'));
  show('adminSubs')}
-function clearAdminId(){if(!confirm(L('إزالة ضبط رقم هوية مدير النظام من هذا المتصفح؟ ستدخل ببريدك المعتمد.','Remove the administrator ID setting from this browser? You will sign in with your approved email.')))return;
- try{localStorage.removeItem(ADMIN_ID_KEY)}catch(e){}show('adminSubs')}
+function clearAdminId(){if(!confirm(L('إزالة ضبط رقم هوية مدير النظام وكلمة سره من هذا المتصفح؟ ستدخل ببريدك المعتمد لتضبطهما من جديد.','Remove the administrator ID and password setting from this browser? You will sign in with your approved email to set them again.')))return;
+ try{localStorage.removeItem(ADMIN_ID_KEY);localStorage.removeItem(ADMIN_PASS_KEY)}catch(e){}show('adminSubs')}
 function approveShop(id){const sh=findBy(S.shops,id);if(sh){sh.sub.status='active';save();show('adminSubs')}}
 VIEWS.customers=function(){const sh=myShop();
  const rows=sh.customers.map(c=>`<tr><td>${esc(c.name)}${c.archived?' ('+L('مؤرشف','archived')+')':''}</td><td>${esc(c.mobile)}</td><td>${esc(c.email||'--')}</td><td>${num(c.points)}</td><td>${c.promo?L('نعم','Yes'):L('لا','No')}</td><td>${archiveBtn('customers',c.id,c.archived)}</td></tr>`);

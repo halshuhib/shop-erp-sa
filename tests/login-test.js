@@ -1,11 +1,11 @@
-// Unified single sign-in test v2.1.0: username = national ID for shop owner
+// Unified single sign-in test v2.2.0: username = national ID for shop owner
 // and every employee; system resolves role + shop + landing panel from ID.
 // All IDs below are dummy examples (1000000000-style), not real people.
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
 const js = html.match(/<script>([\s\S]*)<\/script>/)[1];
 new vm.Script(js);
-assert(html.includes('v2.1.0'), 'version v2.1.0');
+assert(html.includes('v2.2.0'), 'version v2.2.0');
 
 function run(storage) {
   const els = {};
@@ -117,16 +117,26 @@ set('adm_id', '3000000000'); c.saveAdminId();
 assert.strictEqual(c.adminId(), '', 'invalid admin ID rejected');
 set('adm_id', '1000000000'); c.saveAdminId();
 assert.strictEqual(c.adminId(), '', 'admin ID clashing with shop owner rejected');
-set('adm_id', '1000000009'); c.saveAdminId(); // dummy example ID
+set('adm_id', '1000000009'); set('adm_pass', ''); set('adm_pass2', ''); c.saveAdminId();
+assert.strictEqual(c.adminId(), '', 'admin ID without private password not saved');
+set('adm_pass', 'admin-secret'); set('adm_pass2', 'different'); c.saveAdminId();
+assert.strictEqual(c.adminId(), '', 'mismatched password confirmation rejected');
+set('adm_pass2', 'admin-secret'); c.saveAdminId(); // dummy example ID + dummy password
 assert.strictEqual(c.adminId(), '1000000009', 'admin ID set locally');
+assert(storage['shop-erp-admin-pass'] && !storage['shop-erp-admin-pass'].includes('admin-secret'), 'admin password stored hashed only, separate local key');
+assert(!storage['shop-erp-v2'].includes('admin-secret'), 'admin password not in shop data/export');
 assert.strictEqual(storage['shop-erp-admin-id'], '1000000009', 'separate local key');
 assert(!storage['shop-erp-v2'].includes('1000000009'), 'admin ID not in shop data/export');
 assert(!html.includes('1000000009'), 'admin ID not in published code');
 c.show('adminSubs');
 assert(e.main.innerHTML.includes('ينتهي بـ 0009') && !e.main.innerHTML.includes('1000000009'), 'admin ID shown masked only');
 // sign in by admin ID from the single screen; signup cannot reuse it
-c.show('login'); set('li_id', '1000000009'); set('li_pass', ''); c.signin();
-assert(c.isAdmin() && c.cur === 'adminSubs', 'admin signs in by national ID');
+c.show('login'); set('li_id', '1000000009'); set('li_pass', 'wrong'); c.signin();
+assert.strictEqual(c.S.session, null, 'admin ID with wrong private password rejected');
+set('li_id', 'halshuhiyb@gmail.com'); set('li_pass', ''); c.signin();
+assert.strictEqual(c.S.session, null, 'admin email alone rejected after password setup');
+set('li_id', '1000000009'); set('li_pass', 'admin-secret'); c.signin();
+assert(c.isAdmin() && c.cur === 'adminSubs', 'admin signs in by national ID + private password');
 c.show('login');
 set('su_shop', 'محل ج'); set('su_owner', 'مالك ج'); set('su_mobile', '0500000004');
 set('su_email', 'owner-c@example.sa'); set('su_user', '1000000009'); set('su_pass', 'pw-c2');

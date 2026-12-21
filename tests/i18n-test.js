@@ -13,7 +13,7 @@ function makeCtx(seed){
     console,Date,JSON,Number,String,Object,Array,
     localStorage:{getItem:k=>(k in store?store[k]:null),setItem:(k,v)=>{store[k]=String(v)}},
     document:{documentElement:{},title:'',getElementById:id=>els[id]||(els[id]=el()),querySelector:()=>el(),createElement:()=>({click(){}})},
-    window:{},scrollTo(){},alert(){},confirm:()=>true,FormData:class{},FileReader:class{},Blob:class{},URL:{createObjectURL:()=>'blob:x'}
+    window:{addEventListener(){},scrollTo(){}},addEventListener(){},scrollTo(){},alert(){},confirm:()=>true,FormData:class{},FileReader:class{},Blob:class{},URL:{createObjectURL:()=>'blob:x'}
   };
   ctx.window=ctx;vm.createContext(ctx);vm.runInContext(script,ctx);
   return {ctx,els,store};
