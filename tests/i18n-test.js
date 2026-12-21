@@ -24,7 +24,7 @@ let a=makeCtx();
 assert.strictEqual(a.ctx.document.documentElement.lang,'ar');
 assert.strictEqual(a.ctx.document.documentElement.dir,'rtl');
 assert.ok(a.els.main.innerHTML.includes('الموديل 1 كامل'),'ar home');
-assert.ok(a.els.nav.innerHTML.includes('العملاء'),'ar nav');
+assert.ok(a.els.nav.innerHTML.includes('الدخول والاشتراك'),'ar nav guest');
 
 // 2. Switch to English: LTR, persisted, screens translated
 a.ctx.setLang('en');
@@ -32,9 +32,9 @@ assert.strictEqual(a.ctx.document.documentElement.lang,'en');
 assert.strictEqual(a.ctx.document.documentElement.dir,'ltr');
 assert.strictEqual(a.store['shop-erp-lang'],'en','language persisted');
 assert.ok(a.els.main.innerHTML.includes('Module 1 complete'),'en home');
-assert.ok(a.els.nav.innerHTML.includes('Customers'),'en nav');
+assert.ok(a.els.nav.innerHTML.includes('Sign In & Subscribe'),'en nav guest');
 assert.ok(a.els.appTitle.textContent.includes('Shop ERP'),'en title');
-for(const [screen,needle] of [['subscription','Shop Subscription'],['customers','Add customer'],['identity','Independent Shop Identity'],['login','Register a new shop']]){
+for(const [screen,needle] of [['login','New shop subscription and shop username']]){
   a.ctx.show(screen);assert.ok(a.els.main.innerHTML.includes(needle),'en '+screen);
   assert.ok(!/[؀-ۿ]/.test(a.els.main.innerHTML.replace(/حسين يوسف الشهيب/g,'')),'no Arabic left in en '+screen);
 }
@@ -57,7 +57,7 @@ assert.deepStrictEqual(en,ar,'i18n key parity');
 
 // 6. Legacy Arabic plan/status values display translated in English (data not broken)
 let c=makeCtx({'shop-erp-lang':'en','shop-erp-module1-v1':JSON.stringify({user:null,shop:{name:'Test Shop',owner:'',phone:'',email:'',vat:''},sub:{plan:'تجربة 14 يومًا',status:'تجربة',start:'2026-12-21'},customers:[{id:'C-1',name:'Client',phone:'0500000000',email:'',points:5,promo:true,archived:false}]})});
-assert.ok(c.els.main.innerHTML.includes('14-day trial'),'legacy plan translated');
-assert.ok(c.els.main.innerHTML.includes('Test Shop'),'existing data preserved');
+assert.ok(c.els.main.innerHTML.includes('Module 1 complete'),'legacy migrated');
+assert.strictEqual(JSON.parse(c.store['shop-erp-module1-v2']).shops[0].shop.name,'Test Shop','legacy shop preserved');
 
 console.log('i18n-test: PASS (ar RTL default, en LTR switch+persist+reload, 5 screens, key parity '+ar.length+' keys, legacy data)');

@@ -21,145 +21,234 @@ table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e2ece9;
 <span id="who" class="badge"></span> <button id="loginBtn" class="btn alt" onclick="show('login')"></button></div></header>
 <div class="layout"><nav id="nav"></nav><main id="main"></main></div>
 <script>
-const KEY='shop-erp-module1-v1',LANG_KEY='shop-erp-lang',ADMIN_EMAIL='halshuhiyb@gmail.com';
+const KEY='shop-erp-module1-v2',OLD_KEY='shop-erp-module1-v1',LANG_KEY='shop-erp-lang',ADMIN_EMAIL='halshuhiyb@gmail.com';
+const ROLES={manager:['customers','customersEdit','identity','identityEdit','employees','subscription'],
+assistant:['customers','customersEdit','identity','subscription'],
+accountant:['customers','subscription'],
+cashier:['customers','customersEdit'],
+sales:['customers','customersEdit'],
+warehouse:['customers'],
+technician:['customers']};
 const I18N={
-ar:{title:'منظومة المحلات ERP — الموديل 1',appName:'منظومة المحلات ERP',appSub:'الموديل 1: الأساس والاشتراك والعملاء — v1.1.0',guest:'زائر',login:'دخول',logout:'تسجيل الخروج',registered:'مسجل',
-navHome:'الرئيسية وخطة الموديلات',navSubscription:'اشتراك المحل',navCustomers:'العملاء',navIdentity:'هوية المحل',navLogin:'الدخول والتسجيل',
+ar:{title:'منظومة المحلات ERP — الموديل 1',appName:'منظومة المحلات ERP',appSub:'الموديل 1: الأساس والاشتراك والعملاء — v1.2.0',guest:'زائر',login:'دخول',logout:'تسجيل الخروج',registered:'مسجل',
+navHome:'الرئيسية وخطة الموديلات',navSubscription:'اشتراك المحل',navCustomers:'العملاء',navIdentity:'هوية المحل',navLogin:'الدخول والاشتراك',navEmployees:'موظفو المحل',navAdminSubs:'اشتراكات المحلات',
 module1:'الأساس والاشتراك والعملاء',module2:'المنتجات والمستودعات',module3:'المبيعات والفواتير والدفع المختلط',module4:'المشتريات والموردون',module5:'العروض ونقاط الولاء',module6:'الصيانة والخدمات',module7:'الموظفون والأدوار والحوافز والحسميات',module8:'المحاسبة والمالية والميزانية',module9:'التقارير ومتطلبات الجهات الحكومية والزكاة والضريبة',module10:'الاستيراد والتصدير والنسخ الاحتياطي وتصفير القاعدة',module11:'مالك النظام وإدارة اشتراكات المحلات',
 moduleLocked:'الموديل {n}: {name} — يُبنى في دفعته بعد اعتماد الموديل الحالي',current:'✅ الحالي',later:'🔒 لاحق',
 homeTitle:'الموديل 1 كامل: الأساس والاشتراك والعملاء',shop:'المحل',subscription:'الاشتراك',customers:'العملاء',trialEnds:'ينتهي التجريبي {date}',
 planTitle:'خطة الموديلات بالترتيب — موديل موديل',planNote:'لا يُبنى موديل جديد قبل اختبار الحالي على شاشة حسين واعتماده. البيانات في متصفح الجهاز في هذه الدفعة، ولا بيع ولا قبض قبل الحسم النظامي.',
 trialPlan:'تجربة 14 يومًا',basicPlan:'الأساسية 49 ر.س شهريًا',proPlan:'الاحترافية 99 ر.س شهريًا',advancedPlan:'المتقدمة 179 ر.س شهريًا',
-statusTrial:'تجربة',statusPending:'بانتظار اعتماد السداد من مالك النظام',currentLabel:'الحالي',statusLabel:'الحالة',
+statusTrial:'تجربة',statusPending:'بانتظار اعتماد السداد من مالك النظام',statusActive:'مفعّل',currentLabel:'الحالي',statusLabel:'الحالة',
 activationNote:'التفعيل باعتماد مالك النظام بعد تأكيد التحويل، لا تفعيل تلقائي قبل الاستلام.',
-loginTitle:'الدخول والتسجيل',registerTitle:'تسجيل محل جديد — تجربة 14 يومًا',shopName:'اسم المحل',ownerName:'اسم المالك',saudiMobile:'الجوال السعودي',email:'البريد الإلكتروني',
-vatOptional:'الرقم الضريبي إن وجد (15 رقمًا)',startTrial:'ابدأ التجربة',
-adminNote:'مدير النظام يدخل ببريده المعتمد فيُعرف Administrator ضمنيًا، دون كلمة مرور مضمنة في الكود. الحسابات السحابية بكلمة مرور آمنة تأتي مع ربط قاعدة البيانات واختبار العزل.',
+loginTitle:'الدخول والاشتراك',signupTitle:'اشتراك محل جديد وتكوين اسم مستخدم المحل — مسار واحد',shopName:'اسم المحل',ownerName:'اسم المالك',saudiMobile:'الجوال السعودي',email:'البريد الإلكتروني',
+username:'اسم مستخدم المحل',password:'كلمة المرور',choosePlan:'اختر الباقة (التجربة 14 يومًا أولًا)',createShop:'إنشاء المحل وبدء التجربة',
+signinTitle:'دخول المحل أو الموظف',signinId:'اسم مستخدم المحل، أو اسم مستخدم المحل/الموظف، أو بريد مدير النظام',signinBtn:'دخول',
+vatOptional:'الرقم الضريبي إن وجد (15 رقمًا)',startTrial:'ابدأ التجربة',dupUsername:'اسم المستخدم مستخدم لمحل آخر، اختر غيره',badLogin:'بيانات الدخول غير صحيحة',needLogin:'سجّل دخولك أولًا',noPerm:'لا صلاحية لك في هذه الشاشة حسب دورك',
+adminNote:'مدير النظام يدخل ببريده المعتمد فيرى اشتراكات المحلات فقط، لا عملاء أي محل. كلمات المرور هنا محلية للتجربة؛ الحسابات السحابية الآمنة تأتي مع ربط قاعدة البيانات واختبار العزل.',
+employeesTitle:'موظفو المحل وأدوارهم وصلاحياتهم',addEmployee:'إضافة موظف',empName:'اسم الموظف',empUsername:'اسم مستخدم الموظف',empPassword:'كلمة مرور الموظف',empJob:'الوظيفة',empRole:'الدور والصلاحيات',saveEmployee:'حفظ الموظف',employee:'الموظف',job:'الوظيفة',role:'الدور',perms:'الصلاحيات',noEmployees:'لا موظفون بعد — --',dupEmp:'اسم مستخدم الموظف مستخدم داخل المحل',empNote:'لكل موظف بيانات دخول مرتبطة بمحله: يدخل باسم مستخدم المحل/اسم مستخدمه وكلمة مروره، ويرى فقط ما يسمح به دوره.',
+roleManager:'مدير',roleAssistant:'مساعد مدير',roleAccountant:'محاسب',roleCashier:'كاشير',roleSales:'بائع',roleWarehouse:'أمين مستودع',roleTechnician:'فني صيانة',roleOwner:'مالك المحل',
+permCustomers:'العملاء',permCustomersEdit:'إضافة عملاء',permIdentity:'هوية المحل',permIdentityEdit:'تعديل الهوية',permEmployees:'إدارة الموظفين',permSubscription:'الاشتراك',
+adminSubsTitle:'اشتراكات المحلات — مدير النظام',approve:'اعتماد التفعيل',noShops:'لا محلات مشتركة بعد — --',planCol:'الباقة',startCol:'البداية',adminNoCustomers:'مدير النظام يرى الاشتراكات فقط، لا عملاء المحلات ولا بياناتهم الداخلية.',
 identityTitle:'هوية المحل المستقلة',shopMobile:'جوال المحل',vat15:'الرقم الضريبي 15 رقمًا إن وجد',cr:'السجل التجاري',city:'المدينة',nationalAddress:'العنوان الوطني',
 identityColor:'لون الهوية',shopLogo:'شعار المحل',invoiceNotePh:'عبارة تظهر أسفل الفاتورة',saveIdentity:'حفظ الهوية',
-identityNote:'هوية كل محل معزولة بمفتاح بريده، لا تظهر هوية محل لآخر.',crLabel:'سجل',vatLabel:'ضريبي',noVat:'لا رقم ضريبي، لا ضريبة',
+identityNote:'هوية كل محل معزولة عن غيره، يديرها صاحب المحل بحرية.',crLabel:'سجل',vatLabel:'ضريبي',noVat:'لا رقم ضريبي، لا ضريبة',
 invoicePreview:'معاينة فاتورة بهوية المحل',item:'البند',total:'الإجمالي',previewItem:'بند تجريبي للمعاينة فقط',thanks:'شكرًا لتعاملكم معنا',
-customersTitle:'العملاء وقاعدة العملاء ونقاط الولاء',addCustomer:'إضافة عميل',customerName:'اسم العميل',unifiedMobile:'الجوال السعودي الموحد',emailOptional:'البريد (اختياري)',
-loyaltyPoints:'نقاط الولاء',promoConsent:'موافق على الرسائل الترويجية',saveCustomer:'حفظ العميل',searchPh:'بحث بالاسم أو الجوال',exportCsv:'تصدير العملاء CSV',
-customer:'العميل',mobile:'الجوال',emailCol:'البريد',points:'النقاط',promo:'ترويج',action:'إجراء',archived:'مؤرشف',yes:'نعم',no:'لا',archive:'أرشفة',restore:'استعادة',
+customersTitle:'العملاء وقاعدة العملاء',addCustomer:'إضافة عميل',customerName:'اسم العميل',unifiedMobile:'الجوال السعودي الموحد',emailOptional:'البريد (اختياري)',
+loyaltyNote:'رصيد نقاط الولاء يبدأ صفرًا ولا يُدخل يدويًا؛ يتحرك من مبيعات المستهلك النهائي كسبًا واستبدالًا في موديل المبيعات.',promoConsent:'موافق على الرسائل الترويجية',saveCustomer:'حفظ العميل',searchPh:'بحث بالاسم أو الجوال',exportCsv:'تصدير العملاء CSV',
+customer:'العميل',mobile:'الجوال',emailCol:'البريد',points:'رصيد نقاط الولاء',promo:'ترويج',action:'إجراء',archived:'مؤرشف',yes:'نعم',no:'لا',archive:'أرشفة',restore:'استعادة',
 noCustomers:'لا عملاء بعد — --',invalidPhone:'رقم جوال سعودي غير صحيح: يبدأ بـ05 و10 أرقام',duplicatePhone:'هذا الجوال مسجل لعميل آخر، الجوال مفتاح العميل الفريد',
-archiveConfirm:'أرشفة العميل {name}؟ لن يُحذف ويمكن استعادته.'},
-en:{title:'Shop ERP — Module 1',appName:'Shop ERP',appSub:'Module 1: Foundation, Subscription & Customers — v1.1.0',guest:'Guest',login:'Sign in',logout:'Sign out',registered:'Signed in',
-navHome:'Home & Module Plan',navSubscription:'Shop Subscription',navCustomers:'Customers',navIdentity:'Shop Identity',navLogin:'Sign In & Register',
+archiveConfirm:'أرشفة {name}؟ لن يُحذف ويمكن استعادته.'},
+en:{title:'Shop ERP — Module 1',appName:'Shop ERP',appSub:'Module 1: Foundation, Subscription & Customers — v1.2.0',guest:'Guest',login:'Sign in',logout:'Sign out',registered:'Signed in',
+navHome:'Home & Module Plan',navSubscription:'Shop Subscription',navCustomers:'Customers',navIdentity:'Shop Identity',navLogin:'Sign In & Subscribe',navEmployees:'Shop Employees',navAdminSubs:'Shop Subscriptions',
 module1:'Foundation, Subscription & Customers',module2:'Products & Warehouses',module3:'Sales, Invoices & Mixed Payment',module4:'Purchases & Suppliers',module5:'Offers & Loyalty Points',module6:'Maintenance & Services',module7:'Employees, Roles, Incentives & Deductions',module8:'Accounting, Finance & Budget',module9:'Reports, Government Requirements, Zakat & Tax',module10:'Import, Export, Backup & Database Reset',module11:'System Owner & Shop Subscription Management',
 moduleLocked:'Module {n}: {name} — built in its own batch after the current module is approved',current:'✅ Current',later:'🔒 Later',
 homeTitle:'Module 1 complete: Foundation, Subscription & Customers',shop:'Shop',subscription:'Subscription',customers:'Customers',trialEnds:'Trial ends {date}',
 planTitle:'Module plan in order — one module at a time',planNote:'No new module is built before the current one is tested on Hussein’s screen and approved. Data stays in this device’s browser in this batch; no selling or collecting payment before the regulatory decision.',
 trialPlan:'14-day trial',basicPlan:'Basic — SAR 49/month',proPlan:'Professional — SAR 99/month',advancedPlan:'Advanced — SAR 179/month',
-statusTrial:'Trial',statusPending:'Awaiting payment approval from the system owner',currentLabel:'Current',statusLabel:'Status',
+statusTrial:'Trial',statusPending:'Awaiting payment approval from the system owner',statusActive:'Active',currentLabel:'Current',statusLabel:'Status',
 activationNote:'Activation is approved by the system owner after the transfer is confirmed; no automatic activation before receipt.',
-loginTitle:'Sign In & Register',registerTitle:'Register a new shop — 14-day trial',shopName:'Shop name',ownerName:'Owner name',saudiMobile:'Saudi mobile',email:'Email',
-vatOptional:'VAT number if any (15 digits)',startTrial:'Start trial',
-adminNote:'The system administrator signs in with his approved email and is recognised implicitly as Administrator, with no password embedded in the code. Cloud accounts with a secure password come with the database link and isolation testing.',
+loginTitle:'Sign In & Subscribe',signupTitle:'New shop subscription and shop username — one flow',shopName:'Shop name',ownerName:'Owner name',saudiMobile:'Saudi mobile',email:'Email',
+username:'Shop username',password:'Password',choosePlan:'Choose plan (14-day trial first)',createShop:'Create shop & start trial',
+signinTitle:'Shop or employee sign in',signinId:'Shop username, or shop-username/employee-username, or admin email',signinBtn:'Sign in',
+vatOptional:'VAT number if any (15 digits)',startTrial:'Start trial',dupUsername:'This username is taken by another shop; choose another',badLogin:'Incorrect sign-in details',needLogin:'Sign in first',noPerm:'Your role has no permission for this screen',
+adminNote:'The system administrator signs in with his approved email and sees shop subscriptions only, never any shop’s customers. Passwords here are local for testing; secure cloud accounts come with the database link and isolation testing.',
+employeesTitle:'Shop Employees, Roles & Permissions',addEmployee:'Add employee',empName:'Employee name',empUsername:'Employee username',empPassword:'Employee password',empJob:'Job title',empRole:'Role & permissions',saveEmployee:'Save employee',employee:'Employee',job:'Job',role:'Role',perms:'Permissions',noEmployees:'No employees yet — --',dupEmp:'This employee username is taken inside the shop',empNote:'Each employee has sign-in credentials linked to their shop: they sign in as shop-username/employee-username with their password, and see only what their role allows.',
+roleManager:'Manager',roleAssistant:'Assistant manager',roleAccountant:'Accountant',roleCashier:'Cashier',roleSales:'Salesperson',roleWarehouse:'Warehouse keeper',roleTechnician:'Maintenance technician',roleOwner:'Shop owner',
+permCustomers:'Customers',permCustomersEdit:'Add customers',permIdentity:'Shop identity',permIdentityEdit:'Edit identity',permEmployees:'Manage employees',permSubscription:'Subscription',
+adminSubsTitle:'Shop Subscriptions — System Administrator',approve:'Approve activation',noShops:'No subscribed shops yet — --',planCol:'Plan',startCol:'Start',adminNoCustomers:'The system administrator sees subscriptions only, not shops’ customers or internal data.',
 identityTitle:'Independent Shop Identity',shopMobile:'Shop mobile',vat15:'VAT number, 15 digits if any',cr:'Commercial registration',city:'City',nationalAddress:'National address',
 identityColor:'Identity colour',shopLogo:'Shop logo',invoiceNotePh:'Text shown at the bottom of the invoice',saveIdentity:'Save identity',
-identityNote:'Each shop’s identity is isolated by its email key; no shop sees another shop’s identity.',crLabel:'CR',vatLabel:'VAT',noVat:'No VAT number, no tax',
+identityNote:'Each shop’s identity is isolated from others and managed freely by its owner.',crLabel:'CR',vatLabel:'VAT',noVat:'No VAT number, no tax',
 invoicePreview:'Invoice preview with shop identity',item:'Item',total:'Total',previewItem:'Preview item only',thanks:'Thank you for your business',
-customersTitle:'Customers, Customer Base & Loyalty Points',addCustomer:'Add customer',customerName:'Customer name',unifiedMobile:'Unified Saudi mobile',emailOptional:'Email (optional)',
-loyaltyPoints:'Loyalty points',promoConsent:'Agrees to promotional messages',saveCustomer:'Save customer',searchPh:'Search by name or mobile',exportCsv:'Export customers CSV',
-customer:'Customer',mobile:'Mobile',emailCol:'Email',points:'Points',promo:'Promo',action:'Action',archived:'archived',yes:'Yes',no:'No',archive:'Archive',restore:'Restore',
+customersTitle:'Customers & Customer Base',addCustomer:'Add customer',customerName:'Customer name',unifiedMobile:'Unified Saudi mobile',emailOptional:'Email (optional)',
+loyaltyNote:'Loyalty balance starts at zero and is never typed in; it moves from end-consumer sales, earning and redeeming, in the sales module.',promoConsent:'Agrees to promotional messages',saveCustomer:'Save customer',searchPh:'Search by name or mobile',exportCsv:'Export customers CSV',
+customer:'Customer',mobile:'Mobile',emailCol:'Email',points:'Loyalty balance',promo:'Promo',action:'Action',archived:'archived',yes:'Yes',no:'No',archive:'Archive',restore:'Restore',
 noCustomers:'No customers yet — --',invalidPhone:'Invalid Saudi mobile: starts with 05 and has 10 digits',duplicatePhone:'This mobile is registered to another customer; the mobile is the customer’s unique key',
-archiveConfirm:'Archive customer {name}? They will not be deleted and can be restored.'}};
+archiveConfirm:'Archive {name}? They will not be deleted and can be restored.'}};
 let LANG='ar';try{LANG=localStorage.getItem(LANG_KEY)||'ar'}catch(e){}
 if(LANG!=='ar'&&LANG!=='en')LANG='ar';
 function t(k,v){let s=(I18N[LANG]&&I18N[LANG][k])||I18N.ar[k]||k;if(v)for(let x in v)s=s.split('{'+x+'}').join(v[x]);return s}
 const PLAN_KEYS=['module1','module2','module3','module4','module5','module6','module7','module8','module9','module10','module11'];
+let _uid=0;function uid(p){return p+'-'+Date.now().toString(36)+'-'+(++_uid)+Math.floor(Math.random()*1e6).toString(36)}
+function hash(s){let h=5381;for(let i=0;i<String(s).length;i++)h=((h<<5)+h+String(s).charCodeAt(i))>>>0;return 'h'+h.toString(36)}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){}
-if(!S)S={user:null,shop:{name:'',owner:'',phone:'',email:'',vat:''},sub:{plan:'trial',status:'trial',start:new Date().toISOString().slice(0,10)},customers:[]};
+if(!S){S={shops:[],session:null};
+ try{let old=JSON.parse(localStorage.getItem(OLD_KEY));
+  if(old&&old.shop&&old.shop.name){S.shops.push({id:'S-legacy',username:(old.shop.email||'shop').split('@')[0].toLowerCase(),passHash:'',
+   shop:old.shop,identity:old.identity||{},sub:old.sub||{plan:'trial',status:'trial',start:new Date().toISOString().slice(0,10)},
+   customers:old.customers||[],employees:[]})}}catch(e){}}
+S.shops=S.shops||[];S.shops.forEach(sh=>{sh.customers=sh.customers||[];sh.employees=sh.employees||[]});
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const isAdmin=()=>S.user&&S.user.email.toLowerCase()===ADMIN_EMAIL;
+const isAdmin=()=>!!(S.session&&S.session.type==='admin');
+const myShop=()=>S.session&&S.session.shopId?S.shops.find(x=>x.id===S.session.shopId):null;
+const myEmp=()=>{let sh=myShop();return sh&&S.session.employeeId?sh.employees.find(e=>e.id===S.session.employeeId):null};
+function can(p){if(isAdmin())return false;if(!S.session)return false;if(S.session.type==='owner')return true;
+ let e=myEmp();return !!(e&&!e.archived&&(ROLES[e.role]||[]).includes(p))}
 let cur='home';
 function planName(p){const m={trial:'trialPlan','تجربة 14 يومًا':'trialPlan',basic:'basicPlan','الأساسية 49 ر.س شهريًا':'basicPlan',pro:'proPlan','الاحترافية 99 ر.س شهريًا':'proPlan',advanced:'advancedPlan','المتقدمة 179 ر.س شهريًا':'advancedPlan'};return m[p]?t(m[p]):p}
-function statusName(s){const m={trial:'statusTrial','تجربة':'statusTrial',pending:'statusPending','بانتظار اعتماد السداد من مالك النظام':'statusPending'};return m[s]?t(m[s]):s}
+function statusName(s){const m={trial:'statusTrial','تجربة':'statusTrial',pending:'statusPending','بانتظار اعتماد السداد من مالك النظام':'statusPending',active:'statusActive'};return m[s]?t(m[s]):s}
+function roleName(r){return t('role'+r.charAt(0).toUpperCase()+r.slice(1))}
+function permName(p){return t('perm'+p.charAt(0).toUpperCase()+p.slice(1))}
 function fmtDate(iso){try{return new Date(iso+'T00:00:00').toLocaleDateString(LANG==='ar'?'ar-SA':'en-GB')}catch(e){return iso}}
 function fmtNum(n){try{return Number(n).toLocaleString(LANG==='ar'?'ar-SA':'en-GB')}catch(e){return n}}
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';document.title=t('title');
-$('appTitle').textContent=t('appName');$('appSub').textContent=t('appSub');$('loginBtn').textContent=t('login');
+$('appTitle').textContent=t('appName');$('appSub').textContent=t('appSub');$('loginBtn').textContent=S.session?t('logout'):t('login');
 $('langAr').classList.toggle('on',LANG==='ar');$('langEn').classList.toggle('on',LANG==='en');
 $('langAr').setAttribute('aria-pressed',LANG==='ar');$('langEn').setAttribute('aria-pressed',LANG==='en')}
 function setLang(l){if(l!=='ar'&&l!=='en')return;LANG=l;try{localStorage.setItem(LANG_KEY,l)}catch(e){}applyLang();show(cur)}
-function navRender(){let items=[['home','navHome'],['subscription','navSubscription'],['customers','navCustomers'],['identity','navIdentity'],['login','navLogin']];
+function navRender(){let items=[['home','navHome']];
+ if(isAdmin())items.push(['adminSubs','navAdminSubs']);
+ else if(S.session){if(can('subscription'))items.push(['subscription','navSubscription']);
+  if(can('customers'))items.push(['customers','navCustomers']);
+  if(can('employees'))items.push(['employees','navEmployees']);
+  if(can('identity'))items.push(['identity','navIdentity'])}
+ items.push(['login','navLogin']);
 $('nav').innerHTML=items.map(i=>`<button class="${cur===i[0]?'on':''}" onclick="show('${i[0]}')">${t(i[1])}</button>`).join('')
 +'<hr>'+PLAN_KEYS.slice(1).map((p,i)=>`<button class="soon" onclick="alert(t('moduleLocked',{n:${i+2},name:t('${p}')}))">${i+2}. ${t(p)} 🔒</button>`).join('');
-$('who').textContent=isAdmin()?'حسين يوسف الشهيب — Administrator':(S.user?S.user.name+' — '+planName(S.sub.plan):t('guest'))}
-function show(id){cur=id;navRender();({home,subscription,customers,login,identity}[id])();if(typeof scrollTo==='function')scrollTo(0,0)}
-function home(){let end=new Date(S.sub.start);end.setDate(end.getDate()+14);let active=S.customers.filter(c=>!c.archived).length;
+let sh=myShop(),e=myEmp();
+$('who').textContent=isAdmin()?'حسين يوسف الشهيب — Administrator':(sh?(e?e.name+' — '+roleName(e.role)+' — '+sh.shop.name:sh.shop.owner+' — '+roleName('owner')+' — '+sh.shop.name):t('guest'));
+applyLang()}
+function guard(perm){if(isAdmin()){$('main').innerHTML=`<div class="panel empty">${t('adminNoCustomers')}</div>`;return false}
+ if(!S.session){$('main').innerHTML=`<div class="panel empty">${t('needLogin')}</div>`;return false}
+ if(perm&&!can(perm)){$('main').innerHTML=`<div class="panel empty">${t('noPerm')}</div>`;return false}return true}
+function show(id){cur=id;navRender();({home,subscription,customers,login,identity,employees,adminSubs}[id])();if(typeof scrollTo==='function')scrollTo(0,0)}
+function home(){let sh=myShop();let end=sh?new Date(sh.sub.start):null;if(end)end.setDate(end.getDate()+14);
+let active=sh?sh.customers.filter(c=>!c.archived).length:0;
 $('main').innerHTML=`<h2>${t('homeTitle')}</h2><div class="cards">
-<div class="card">${t('shop')}<div class="num">${esc(S.shop.name||'--')}</div></div>
-<div class="card">${t('subscription')}<div class="num">${esc(planName(S.sub.plan))}</div>${t('trialEnds',{date:fmtDate(end.toISOString().slice(0,10))})}</div>
-<div class="card">${t('customers')}<div class="num">${active?fmtNum(active):'--'}</div></div></div>
+<div class="card">${t('shop')}<div class="num">${esc(sh?sh.shop.name:(isAdmin()?fmtNum(S.shops.length):'--'))}</div></div>
+<div class="card">${t('subscription')}<div class="num">${esc(sh?planName(sh.sub.plan):'--')}</div>${sh?t('trialEnds',{date:fmtDate(end.toISOString().slice(0,10))}):''}</div>
+${isAdmin()?'':`<div class="card">${t('customers')}<div class="num">${active?fmtNum(active):'--'}</div></div>`}</div>
 <div class="panel"><h3>${t('planTitle')}</h3><ol>${PLAN_KEYS.map((p,i)=>`<li>${t(p)} ${i===0?t('current'):t('later')}</li>`).join('')}</ol>
 <p>${t('planNote')}</p></div>`}
 function login(){$('main').innerHTML=`<h2>${t('loginTitle')}</h2>
-<form class="panel" onsubmit="return doLogin(event)"><h3>${t('registerTitle')}</h3>
+<form class="panel" onsubmit="return doSignup(event)"><h3>${t('signupTitle')}</h3>
 <input name="shop" placeholder="${t('shopName')}" required><input name="name" placeholder="${t('ownerName')}" required>
+<input name="username" placeholder="${t('username')}" required autocomplete="username">
+<input name="password" type="password" placeholder="${t('password')}" required autocomplete="new-password">
 <input name="phone" placeholder="${t('saudiMobile')}" required><input name="email" type="email" placeholder="${t('email')}" required>
 <input name="vat" placeholder="${t('vatOptional')}">
-<button class="btn">${t('startTrial')}</button>
-<p>${t('adminNote')}</p></form>
-${S.user?`<div class="panel">${t('registered')}: ${esc(S.user.name)} (${esc(S.user.email)}) <button class="btn warn" onclick="S.user=null;save();show('home')">${t('logout')}</button></div>`:''}`}
-function doLogin(e){e.preventDefault();let o=Object.fromEntries(new FormData(e.target));
-S.shop={name:o.shop,owner:o.name,phone:o.phone,email:o.email,vat:o.vat};
-S.user={name:o.email.toLowerCase()===ADMIN_EMAIL?'حسين يوسف الشهيب':o.name,email:o.email,phone:o.email.toLowerCase()===ADMIN_EMAIL?'0500686807':o.phone};
-try{let all=JSON.parse(localStorage.getItem(KEY+'-identities'))||{};let mine=all[o.email.toLowerCase()];if(mine){S.shop=mine.shop;S.identity=mine.identity}}catch(x){}
-if(!S.sub.start)S.sub.start=new Date().toISOString().slice(0,10);
-save();show('home');return false}
-function identity(){let id=S.identity||{logo:'',color:'#08765f',address:'',invoiceNote:''};
+<label>${t('choosePlan')} <select name="plan"><option value="trial">${t('trialPlan')}</option><option value="basic">${t('basicPlan')}</option><option value="pro">${t('proPlan')}</option><option value="advanced">${t('advancedPlan')}</option></select></label>
+<button class="btn">${t('createShop')}</button><p>${t('adminNote')}</p></form>
+<form class="panel" onsubmit="return doSignin(event)"><h3>${t('signinTitle')}</h3>
+<input name="id" placeholder="${t('signinId')}" required style="min-width:320px">
+<input name="password" type="password" placeholder="${t('password')}" autocomplete="current-password">
+<button class="btn">${t('signinBtn')}</button></form>
+${S.session?`<div class="panel"><button class="btn warn" onclick="S.session=null;save();show('home')">${t('logout')}</button></div>`:''}`}
+function doSignup(e){e.preventDefault();let o=Object.fromEntries(new FormData(e.target));
+let un=o.username.trim().toLowerCase();
+if(S.shops.some(x=>x.username===un)){alert(t('dupUsername'));return false}
+let sh={id:uid('S'),username:un,passHash:hash(o.password),
+ shop:{name:o.shop,owner:o.name,phone:o.phone,email:o.email,vat:o.vat},identity:{},
+ sub:{plan:o.plan,status:o.plan==='trial'?'trial':'pending',start:new Date().toISOString().slice(0,10)},customers:[],employees:[]};
+S.shops.push(sh);S.session={type:'owner',shopId:sh.id};save();show('home');return false}
+function doSignin(e){e.preventDefault();let o=Object.fromEntries(new FormData(e.target));let id=o.id.trim().toLowerCase();
+if(id===ADMIN_EMAIL){S.session={type:'admin'};save();show('adminSubs');return false}
+let parts=id.split('/');let sh=S.shops.find(x=>x.username===parts[0]);
+if(sh&&parts.length===1){if(!sh.passHash)sh.passHash=hash(o.password);
+ if(sh.passHash===hash(o.password)){S.session={type:'owner',shopId:sh.id};save();show('home');return false}}
+if(sh&&parts.length===2){let emp=sh.employees.find(x=>x.username===parts[1]&&!x.archived);
+ if(emp&&emp.passHash===hash(o.password)){S.session={type:'employee',shopId:sh.id,employeeId:emp.id};save();show('home');return false}}
+alert(t('badLogin'));return false}
+function adminSubs(){if(!isAdmin()){guard();return}
+$('main').innerHTML=`<h2>${t('adminSubsTitle')}</h2><div class="panel"><p>${t('adminNoCustomers')}</p>
+${S.shops.length?`<table><tr><th>${t('shop')}</th><th>${t('username')}</th><th>${t('planCol')}</th><th>${t('statusLabel')}</th><th>${t('startCol')}</th><th>${t('action')}</th></tr>
+${S.shops.map(sh=>`<tr><td>${esc(sh.shop.name)}</td><td>${esc(sh.username)}</td><td>${esc(planName(sh.sub.plan))}</td><td>${esc(statusName(sh.sub.status))}</td><td>${fmtDate(sh.sub.start)}</td>
+<td>${sh.sub.status==='pending'?`<button class="btn" onclick="approveShop('${sh.id}')">${t('approve')}</button>`:'--'}</td></tr>`).join('')}</table>`:'<div class="empty">'+t('noShops')+'</div>'}</div>`}
+function approveShop(id){let sh=S.shops.find(x=>x.id===id);if(sh){sh.sub.status='active';save();show('adminSubs')}}
+function employees(){if(!guard('employees'))return;let sh=myShop();
+$('main').innerHTML=`<h2>${t('employeesTitle')}</h2>
+<form class="panel" onsubmit="return addEmployee(event)"><h3>${t('addEmployee')}</h3>
+<input name="name" placeholder="${t('empName')}" required><input name="username" placeholder="${t('empUsername')}" required>
+<input name="password" type="password" placeholder="${t('empPassword')}" required>
+<input name="job" placeholder="${t('empJob')}" required><input name="phone" placeholder="${t('saudiMobile')}">
+<label>${t('empRole')} <select name="role">${Object.keys(ROLES).map(r=>`<option value="${r}">${roleName(r)}</option>`).join('')}</select></label>
+<button class="btn">${t('saveEmployee')}</button><p>${t('empNote')}</p></form>
+<div class="panel">${sh.employees.length?`<table><tr><th>${t('employee')}</th><th>${t('empUsername')}</th><th>${t('job')}</th><th>${t('role')}</th><th>${t('perms')}</th><th>${t('action')}</th></tr>
+${sh.employees.map(e=>`<tr style="${e.archived?'opacity:.5':''}"><td>${esc(e.name)}${e.archived?' ('+t('archived')+')':''}</td><td>${esc(sh.username)}/${esc(e.username)}</td><td>${esc(e.job)}</td>
+<td><select onchange="setRole('${e.id}',this.value)">${Object.keys(ROLES).map(r=>`<option value="${r}" ${r===e.role?'selected':''}>${roleName(r)}</option>`).join('')}</select></td>
+<td>${(ROLES[e.role]||[]).map(permName).join('، ')}</td>
+<td><button class="btn alt" onclick="toggleEmpArchive('${e.id}')">${e.archived?t('restore'):t('archive')}</button></td></tr>`).join('')}</table>`:'<div class="empty">'+t('noEmployees')+'</div>'}</div>`}
+function addEmployee(e){e.preventDefault();let sh=myShop();let o=Object.fromEntries(new FormData(e.target));
+let un=o.username.trim().toLowerCase();
+if(sh.employees.some(x=>x.username===un&&!x.archived)){alert(t('dupEmp'));return false}
+sh.employees.unshift({id:uid('E'),name:o.name,username:un,passHash:hash(o.password),job:o.job,role:o.role,phone:o.phone||'',archived:false});
+save();show('employees');return false}
+function setRole(id,role){let e=myShop().employees.find(x=>x.id===id);if(e){e.role=role;save();show('employees')}}
+function toggleEmpArchive(id){let e=myShop().employees.find(x=>x.id===id);if(!e)return;
+if(!e.archived&&!confirm(t('archiveConfirm',{name:e.name})))return;e.archived=!e.archived;save();show('employees')}
+function identity(){if(!guard('identity'))return;let sh=myShop();let id=sh.identity||{logo:'',color:'#08765f',address:'',invoiceNote:''};
 $('main').innerHTML=`<h2>${t('identityTitle')}</h2><form class="panel" onsubmit="return saveIdentity(event)">
-<input name="name" placeholder="${t('shopName')}" value="${esc(S.shop.name)}" required>
-<input name="owner" placeholder="${t('ownerName')}" value="${esc(S.shop.owner)}">
-<input name="phone" placeholder="${t('shopMobile')}" value="${esc(S.shop.phone)}">
-<input name="vat" placeholder="${t('vat15')}" value="${esc(S.shop.vat)}">
-<input name="cr" placeholder="${t('cr')}" value="${esc(S.shop.cr||'')}">
-<input name="city" placeholder="${t('city')}" value="${esc(S.shop.city||'')}">
-<input name="address" placeholder="${t('nationalAddress')}" value="${esc(id.address)}">
-<label>${t('identityColor')} <input type="color" name="color" value="${esc(id.color)}"></label>
-<label>${t('shopLogo')} <input type="file" accept="image/*" onchange="logoFile(this)"></label>
-<input name="invoiceNote" placeholder="${t('invoiceNotePh')}" value="${esc(id.invoiceNote)}">
-<button class="btn">${t('saveIdentity')}</button><p>${t('identityNote')}</p></form>
-<div class="panel" style="border-top:8px solid ${esc(id.color)}">${id.logo?`<img src="${id.logo}" style="max-height:80px">`:''}
-<h3 style="color:${esc(id.color)}">${esc(S.shop.name||t('shopName'))}</h3>
-<p>${esc(S.shop.city||'--')} — ${esc(id.address||'--')}<br>${t('crLabel')}: ${esc(S.shop.cr||'--')} — ${t('vatLabel')}: ${esc(S.shop.vat||t('noVat'))}</p>
+<input name="name" placeholder="${t('shopName')}" value="${esc(sh.shop.name)}" required ${can('identityEdit')?'':'disabled'}>
+<input name="owner" placeholder="${t('ownerName')}" value="${esc(sh.shop.owner)}" ${can('identityEdit')?'':'disabled'}>
+<input name="phone" placeholder="${t('shopMobile')}" value="${esc(sh.shop.phone)}" ${can('identityEdit')?'':'disabled'}>
+<input name="vat" placeholder="${t('vat15')}" value="${esc(sh.shop.vat)}" ${can('identityEdit')?'':'disabled'}>
+<input name="cr" placeholder="${t('cr')}" value="${esc(sh.shop.cr||'')}" ${can('identityEdit')?'':'disabled'}>
+<input name="city" placeholder="${t('city')}" value="${esc(sh.shop.city||'')}" ${can('identityEdit')?'':'disabled'}>
+<input name="address" placeholder="${t('nationalAddress')}" value="${esc(id.address||'')}" ${can('identityEdit')?'':'disabled'}>
+<label>${t('identityColor')} <input type="color" name="color" value="${esc(id.color||'#08765f')}" ${can('identityEdit')?'':'disabled'}></label>
+<label>${t('shopLogo')} <input type="file" accept="image/*" onchange="logoFile(this)" ${can('identityEdit')?'':'disabled'}></label>
+<input name="invoiceNote" placeholder="${t('invoiceNotePh')}" value="${esc(id.invoiceNote||'')}" ${can('identityEdit')?'':'disabled'}>
+${can('identityEdit')?`<button class="btn">${t('saveIdentity')}</button>`:''}<p>${t('identityNote')}</p></form>
+<div class="panel" style="border-top:8px solid ${esc(id.color||'#08765f')}">${id.logo?`<img src="${id.logo}" style="max-height:80px">`:''}
+<h3 style="color:${esc(id.color||'#08765f')}">${esc(sh.shop.name||t('shopName'))}</h3>
+<p>${esc(sh.shop.city||'--')} — ${esc(id.address||'--')}<br>${t('crLabel')}: ${esc(sh.shop.cr||'--')} — ${t('vatLabel')}: ${esc(sh.shop.vat||t('noVat'))}</p>
 <h4>${t('invoicePreview')}</h4><table><tr><th>${t('item')}</th><th>${t('total')}</th></tr><tr><td>${t('previewItem')}</td><td>--</td></tr></table>
 <p>${esc(id.invoiceNote||t('thanks'))}</p></div>`}
-function logoFile(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{S.identity=S.identity||{};S.identity.logo=r.result;save();show('identity')};r.readAsDataURL(f)}
-function saveIdentity(e){e.preventDefault();let o=Object.fromEntries(new FormData(e.target));
-S.shop={...S.shop,name:o.name,owner:o.owner,phone:o.phone,vat:o.vat,cr:o.cr,city:o.city};
-S.identity={...(S.identity||{}),color:o.color,address:o.address,invoiceNote:o.invoiceNote};
-let all={};try{all=JSON.parse(localStorage.getItem(KEY+'-identities'))||{}}catch(x){}
-let k=(S.user&&S.user.email||S.shop.email||'guest').toLowerCase();all[k]={shop:S.shop,identity:S.identity};
-localStorage.setItem(KEY+'-identities',JSON.stringify(all));save();applyIdentity();show('identity');return false}
-function applyIdentity(){let c=S.identity&&S.identity.color;if(c)document.querySelector('header').style.background='linear-gradient(135deg,'+c+',#0b8a6d)'}
-function subscription(){$('main').innerHTML=`<h2>${t('navSubscription')}</h2><div class="panel">
-<p>${t('currentLabel')}: <b>${esc(planName(S.sub.plan))}</b> — ${t('statusLabel')}: ${esc(statusName(S.sub.status))}</p>
-${[['basic','basicPlan'],['pro','proPlan'],['advanced','advancedPlan']].map(p=>`<button class="btn" onclick="S.sub.plan='${p[0]}';S.sub.status='pending';save();show('subscription')">${t(p[1])}</button>`).join('')}
+function logoFile(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let sh=myShop();sh.identity=sh.identity||{};sh.identity.logo=r.result;save();show('identity')};r.readAsDataURL(f)}
+function saveIdentity(e){e.preventDefault();if(!can('identityEdit'))return false;let sh=myShop();let o=Object.fromEntries(new FormData(e.target));
+sh.shop={...sh.shop,name:o.name,owner:o.owner,phone:o.phone,vat:o.vat,cr:o.cr,city:o.city};
+sh.identity={...(sh.identity||{}),color:o.color,address:o.address,invoiceNote:o.invoiceNote};
+save();applyIdentity();show('identity');return false}
+function applyIdentity(){let sh=myShop();let c=sh&&sh.identity&&sh.identity.color;
+document.querySelector('header').style.background=c?'linear-gradient(135deg,'+c+',#0b8a6d)':''}
+function subscription(){if(!guard('subscription'))return;let sh=myShop();
+$('main').innerHTML=`<h2>${t('navSubscription')}</h2><div class="panel">
+<p>${t('currentLabel')}: <b>${esc(planName(sh.sub.plan))}</b> — ${t('statusLabel')}: ${esc(statusName(sh.sub.status))}</p>
+${S.session.type==='owner'?[['basic','basicPlan'],['pro','proPlan'],['advanced','advancedPlan']].map(p=>`<button class="btn" onclick="choosePlan('${p[0]}')">${t(p[1])}</button>`).join(''):''}
 <p>${t('activationNote')}</p></div>`}
-function customers(){let q=(window._q||'').trim();let rows=S.customers.filter(c=>!q||c.name.includes(q)||(c.phone||'').includes(q));
+function choosePlan(p){let sh=myShop();sh.sub.plan=p;sh.sub.status='pending';save();show('subscription')}
+function customers(){if(!guard('customers'))return;let sh=myShop();let q=(window._q||'').trim();
+let rows=sh.customers.filter(c=>!q||c.name.includes(q)||(c.phone||'').includes(q));
 $('main').innerHTML=`<h2>${t('customersTitle')}</h2>
-<form class="panel" onsubmit="return addCustomer(event)"><h3>${t('addCustomer')}</h3>
+${can('customersEdit')?`<form class="panel" onsubmit="return addCustomer(event)"><h3>${t('addCustomer')}</h3>
 <input name="name" placeholder="${t('customerName')}" required><input name="phone" placeholder="${t('unifiedMobile')}" required>
-<input name="email" type="email" placeholder="${t('emailOptional')}"><input name="points" type="number" min="0" value="0" placeholder="${t('loyaltyPoints')}">
-<label><input type="checkbox" name="promo" checked> ${t('promoConsent')}</label><button class="btn">${t('saveCustomer')}</button></form>
+<input name="email" type="email" placeholder="${t('emailOptional')}">
+<label><input type="checkbox" name="promo" checked> ${t('promoConsent')}</label><button class="btn">${t('saveCustomer')}</button>
+<p>${t('loyaltyNote')}</p></form>`:''}
 <div class="panel"><input placeholder="${t('searchPh')}" value="${esc(q)}" oninput="window._q=this.value;customers()">
 <button class="btn alt" onclick="exportCustomers()">${t('exportCsv')}</button>
 ${rows.length?`<table><tr><th>${t('customer')}</th><th>${t('mobile')}</th><th>${t('emailCol')}</th><th>${t('points')}</th><th>${t('promo')}</th><th>${t('action')}</th></tr>
 ${rows.map(c=>`<tr style="${c.archived?'opacity:.5':''}"><td>${esc(c.name)}${c.archived?' ('+t('archived')+')':''}</td><td>${esc(c.phone)}</td><td>${esc(c.email||'--')}</td><td>${fmtNum(c.points||0)}</td><td>${c.promo?t('yes'):t('no')}</td>
-<td><button class="btn alt" onclick="toggleArchive('${c.id}')">${c.archived?t('restore'):t('archive')}</button></td></tr>`).join('')}</table>`:'<div class="empty">'+t('noCustomers')+'</div>'}</div>`}
-function addCustomer(e){e.preventDefault();let o=Object.fromEntries(new FormData(e.target));
+<td>${can('customersEdit')?`<button class="btn alt" onclick="toggleArchive('${c.id}')">${c.archived?t('restore'):t('archive')}</button>`:'--'}</td></tr>`).join('')}</table>`:'<div class="empty">'+t('noCustomers')+'</div>'}</div>`}
+function addCustomer(e){e.preventDefault();let sh=myShop();let o=Object.fromEntries(new FormData(e.target));
 let phone=o.phone.replace(/\D/g,'').replace(/^966/,'0');if(!/^05\d{8}$/.test(phone)){alert(t('invalidPhone'));return false}
-if(S.customers.some(c=>c.phone===phone&&!c.archived)){alert(t('duplicatePhone'));return false}
-S.customers.unshift({id:'C-'+Date.now().toString(36),name:o.name,phone,email:o.email,points:+o.points||0,promo:!!o.promo,archived:false});
+if(sh.customers.some(c=>c.phone===phone&&!c.archived)){alert(t('duplicatePhone'));return false}
+sh.customers.unshift({id:uid('C'),name:o.name,phone,email:o.email,points:0,promo:!!o.promo,archived:false});
 save();show('customers');return false}
-function toggleArchive(id){let c=S.customers.find(x=>x.id===id);if(!c)return;
+function toggleArchive(id){let c=myShop().customers.find(x=>x.id===id);if(!c)return;
 if(!c.archived&&!confirm(t('archiveConfirm',{name:c.name})))return;c.archived=!c.archived;save();show('customers')}
-function exportCustomers(){let csv='name,phone,email,points,promo\n'+S.customers.map(c=>[c.name,c.phone,c.email,c.points,c.promo?'yes':'no'].join(',')).join('\n');
+function exportCustomers(){let csv='name,phone,email,points,promo\n'+myShop().customers.map(c=>[c.name,c.phone,c.email,c.points,c.promo?'yes':'no'].join(',')).join('\n');
 let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='customers.csv';a.click()}
 applyLang();applyIdentity();save();show('home');
 </script></body></html>
